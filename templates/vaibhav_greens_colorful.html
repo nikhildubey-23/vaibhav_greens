@@ -111,7 +111,7 @@ if(sel)showDetails(sel.p);else{const searched=D.find(p=>p.plot===Number(q.value)
 draw();
 q.oninput=()=>{const p=D.find(x=>x.plot===Number(q.value));p&&m[p.plot]&&pick(p,1)};
 const panelToggle=document.getElementById('panel-toggle'),panelReopen=document.getElementById('panel-reopen');
-function setPlotPanelCollapsed(collapsed){document.body.classList.toggle('panel-collapsed',collapsed);document.body.classList.toggle('panel-open',!collapsed);panelToggle.setAttribute('aria-expanded',String(!collapsed));panelReopen.setAttribute('aria-expanded',String(!collapsed));(collapsed?panelReopen:q).focus({preventScroll:true})}
+function setPlotPanelCollapsed(collapsed){document.body.classList.toggle('panel-collapsed',collapsed);document.body.classList.toggle('panel-open',!collapsed);panelToggle.setAttribute('aria-expanded',String(!collapsed));panelReopen.setAttribute('aria-expanded',String(!collapsed));if(collapsed)panelReopen.focus({preventScroll:true})}
 document.body.classList.add('panel-collapsed');panelToggle.setAttribute('aria-expanded','false');panelReopen.setAttribute('aria-expanded','false')
 panelToggle.onclick=()=>setPlotPanelCollapsed(true);panelReopen.onclick=()=>setPlotPanelCollapsed(false);
 s.onpointerdown=e=>{if(!P.size)moved=0;P.set(e.pointerId,[e.clientX,e.clientY])};

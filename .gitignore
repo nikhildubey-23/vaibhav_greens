@@ -1,0 +1,12 @@
+# Python
+*.pyc
+__pycache__/
+*.pyw
+.env
+
+# Flask
+instance/
+.webassets-cache
+
+# Environment variables
+.env

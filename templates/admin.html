@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Panel - Plot Management</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; }
+        body { font: 14px system-ui, sans-serif; background: #f8f9fa; min-height: 100vh; }
+        .navbar { background: #1f2937; padding: 1rem 1.5rem; color: white; display: flex; align-items: center; gap: 1rem; }
+        .navbar a { color: white; text-decoration: none; margin-right: 1rem; }
+        .navbar a.logout { background: #dc2626; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.85rem; }
+        .navbar title { font-weight: 600; letter-spacing: -0.02em; }
+        .container { padding: 1.5rem; max-width: 1400px; margin: 0 auto; }
+        h1 { color: #111827; margin-bottom: 0.5rem; font-size: 1.75rem; }
+        .subtitle { color: #6b7280; font-size: 0.95rem; margin-bottom: 2rem; }
+        .search-bar { margin-bottom: 1.5rem; }
+        .search-bar input { padding: 0.6rem 1rem; padding-right: 3rem; width: 300px; border: 1px #d1d5db; border-radius: 0.5rem; font-size: 0.95rem; }
+        .search-bar input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        .search-bar button { position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); padding: 0.4rem; border: none; background: #f3f4f6; border-radius: 0.5rem; cursor: pointer; }
+        .search-bar button:hover { background: #e5e7eb; }
+        .status-pill { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; text-transform: uppercase; margin: 0.2rem; }
+        .pill-available { background: #d1fae5; color: #059669; }
+        .pill-booked { background: #fee2e2; color: #dc2626; }
+        .pill-hold { background: #fbbf24; color: #d97706; }
+        .pill-reserved { background: #a3daff; color: #1e40af; }
+        .pill-signed { background: #e9d8fd; color: #7c3aed; }
+        .plots-grid { display: grid; grid-template-repeat: auto-fill; grid-template-columns: minmax(320px, 1fr); gap: 1.25rem; margin-top: 1rem; max-width: 1500px; }
+        .plot-card { background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.2s; border: 1px solid #e5e7eb; }
+        .plot-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .plot-card.pending { border-left: 4px solid #f59e0b; }
+        .plot-card.completed { border-left: 4px solid #10b981; }
+        .plot-card:hover { transform: translateY(-2px); }
+        .plot-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.75rem; }
+        .plot-number { font-size: 1.25rem; font-weight: 600; color: #111827; }
+        .plot-area { color: #6b7280; font-size: 0.85rem; margin-bottom: 0.25rem; }
+        .plot-owner { color: #6b7280; font-size: 0.75rem; margin-bottom: 0.5rem; }
+        .status-selector { width: 100%; padding: 0.5rem; border: 1px #d1d5db; border-radius: 0.5rem; font-size: 0.85rem; cursor: pointer; margin-top: 0.25rem; }
+        .plot-actions { display: grid; gap: 0.75rem; margin-top: 1rem; }
+        .plot-actions form { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: end; }
+        .plot-actions label { grid-column: 1 / -1; color: #374151; font-size: 0.8rem; font-weight: 600; }
+        .plot-actions input { min-width: 0; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font: inherit; }
+        .plot-actions .btn { white-space: nowrap; }
+        .plot-details { color: #2563eb; font-size: 0.85rem; }
+        .flash { padding: 0.75rem; margin: 0 0 1rem; border-radius: 0.5rem; }
+        .flash.success { background: #d1fae5; color: #047857; }
+        .flash.error { background: #fee2e2; color: #b91c1c; }
+        .flash.message { background: #eff6ff; color: #1d4ed8; }
+        .status-pill { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.2rem 0.5rem; border-radius: 9999px; font-size: 0.65rem; font-weight: 500; margin: 0.1rem; cursor: pointer; }
+        .pill-available { background: #d1fae5; color: #059669; }
+        .pill-booked { background: #fee2e2; color: #dc2626; }
+        .pill-hold { background: #fbbf24; color: #d97706; }
+        .pill-reserved { background: #a3daff; color: #1e40af; }
+        .pill-signed { background: #e9d8fd; color: #7c3aed; }
+        .no-plots { text-align: center; color: #6b7280; padding: 3rem; }
+        .controls { margin-top: 1.5rem; display: flex; gap: 0.75rem; justify-content: flex-end; }
+        .btn { padding: 0.5rem 1rem; border: none; border-radius: 0.5rem; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: opacity 0.2s; }
+        .btn-update { background: #3b82f6; color: white; }
+        .btn-update:hover { opacity: 0.9; }
+        .btn-cancel { background: #6b7280; color: white; }
+        .flash { padding: 0.75rem; margin-bottom: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; }
+        .flash-success { background: #d1fae5; color: #059669; border: 1px solid #a3e635; }
+        .flash-error { background: #fecaca; color: #dc2626; border: 1px solid #fca5a5; }
+        @media (max-width: 768px) { .search-bar input { width: 100%; } .plots-grid { grid-template-columns: 1fr; } .controls { justify-content: center; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <span class="navbar title">Admin Panel - Plot Management</a>
+        <a href="/admin/logout" class="logout">Logout</a>
+    </nav>
+    <div class="container">
+        <h1>Admin Panel - Plot Management</h1>
+        <p class="subtitle">Click on a plot card to view details, or use the status selector to update</p>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}" role="status">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search by plot number or owner..." autocomplete="off">
+            <button type="button" aria-label="Clear search">✕</button>
+        </div>
+
+<div class="plots-grid" id="plotsGrid">
+            {% for plot in plots %}
+        <div class="plot-card" data-status="{{ plot.status }}" data-owner="{{ plot.owner_name or '' }}" data-plot-number="{{ plot.plot_number }}">
+                    <div class="plot-header">
+                        <span class="plot-number">Plot {{ plot.plot_number }}</span>
+                        <span class="plot-area">Area: {{ plot.area_sqft }} sq ft</span>
+                    </div>
+                    <div class="plot-owner">Owner: {{ plot.owner_name or 'Not assigned' }}</div>
+                    <div class="status-pill pill-{{ plot.status | default('available') | lower }}" id="pill-{{ plot.id }}">{{ plot.status | capitalize }}</div>
+            <div class="plot-actions">
+                <form method="post" action="{{ url_for('admin_panel') }}">
+                    <input type="hidden" name="plot_id" value="{{ plot.id }}">
+                    <input type="hidden" name="action" value="update_status">
+                    <label for="status-{{ plot.id }}">Status</label>
+                    <select class="status-selector" id="status-{{ plot.id }}" name="status">
+                        {% for status in STATUS_WORKFLOW %}
+                            <option value="{{ status }}" {% if plot.status == status %}selected{% endif %}>{{ status | title }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-update" type="submit">Update status</button>
+                </form>
+                <form method="post" action="{{ url_for('admin_panel') }}">
+                    <input type="hidden" name="plot_id" value="{{ plot.id }}">
+                    <input type="hidden" name="action" value="update_owner">
+                    <label for="owner-{{ plot.id }}">Owner</label>
+                    <input id="owner-{{ plot.id }}" type="text" name="owner_name" value="{{ plot.owner_name or '' }}" maxlength="120" required>
+                    <button class="btn btn-update" type="submit">Update owner</button>
+                </form>
+                <a class="plot-details" href="{{ url_for('plot_detail', plot_id=plot.id) }}">View plot details</a>
+            </div>
+                </div>
+            {% endfor %}
+            {% if plots|length == 0 %}
+            <div class="no-plots">No plots found</div>
+            {% endif %}
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-update" onclick="location.href='/admin'">Refresh Statuses</button>
+        </div>
+    </div>
+
+    <script>
+        // Status color mapping
+        const statusColors = {
+            'available': '#10b981',
+            'booked': '#ef4444',
+            'hold': '#f59e0b',
+            'reserved': '#8b5cf6',
+            'agreement signed': '#84cc16'
+        };
+
+        // Status pill colors
+        const pillColors = {
+            'available': '#10b981',
+            'booked': '#ef4444',
+            'hold': '#f59e0b',
+            'reserved': '#8b5cf6',
+            'agreement signed': '#84cc16'
+        };
+
+        // Render status pill
+        function renderPill(plotElement, status) {
+            const pill = plotElement.querySelector('.status-pill');
+            if (pill) {
+                pill.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+                pill.style.background = pillColors[status] || '#6b7280';
+                pill.style.color = '#ffffff';
+            }
+        }
+
+        // Update status via AJAX
+        function updateStatus(plotId, newStatus) {
+            fetch('/admin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'plot_id=' + plotId + '&status=' + encodeURIComponent(newStatus)
+            })
+            .then(response => response.text())
+            .then(data => {
+                // Find the plot card and update
+                const plotCard = document.querySelector(`#plot-${plotId}`);
+                if (plotCard) {
+                    const pill = plotCard.querySelector('.status-pill');
+                    if (pill) {
+                        pill.textContent = newStatus.charAt(0).toUpperCase() + newStatus.slice(1);
+                        pill.style.background = pillColors[newStatus] || '#6b7280';
+                        pill.style.color = '#ffffff';
+                    }
+                    // Show brief feedback
+                    plotCard.style.transition = 'all 0.3s';
+                    plotCard.style.borderLeft = `4px solid ${pillColors[newStatus] || '#6b7280'}`;
+                    setTimeout(() => { plotCard.style.borderLeft = '1px solid #e5e7eb'; }, 3000);
+                }
+                // Reload after a brief delay
+                setTimeout(() => { location.reload(); }, 1500);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to update status. Please try again.');
+            });
+        }
+
+        // Highlight card on hover
+        document.querySelectorAll('.plot-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-4px)';
+                card.style.boxShadow = '0 8px 20px rgba(0,0,0,0.1)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+                card.style.boxShadow = '';
+            });
+        });
+
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = searchInput.nextElementSibling;
+        searchInput.addEventListener('input', function() {
+            const term = this.value.toLowerCase().trim();
+            document.querySelectorAll('.plot-card').forEach(card => {
+                const number = card.getAttribute('data-plot-number').toLowerCase();
+                const owner = card.getAttribute('data-owner').toLowerCase();
+                card.style.display = (number.includes(term) || owner.includes(term)) ? 'block' : 'none';
+            });
+            if (term === '') {
+                document.querySelectorAll('.plot-card').forEach(card => card.style.display = 'block');
+            }
+        });
+
+        // Initial rendering
+        document.querySelectorAll('.plot-card').forEach((card, index) => {
+            const status = card.getAttribute('data-status');
+            renderPill(card, status);
+        });
+    </script>
+</body>
+</html>

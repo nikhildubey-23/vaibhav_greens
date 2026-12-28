@@ -27,14 +27,13 @@ login_manager.login_view = 'login'
 login_manager.login_message_category = 'info'
 
 STATUS_COLORS = {
-    'booked': '#ff3d71',
     'available': '#22c55e',
-    'hold': '#f59e0b',
-    'reserved': '#a855f7',
-    'agreement signed': '#10b981'
+    'booked': '#ff3d71',
+    'agreement signed': '#f59e0b',
+    'registry': '#3b82f6'
 }
 
-STATUS_WORKFLOW = ['available', 'booked', 'hold', 'reserved', 'agreement signed']
+STATUS_WORKFLOW = ['available', 'booked', 'agreement signed', 'registry']
 
 
 class User(UserMixin, db.Model):
@@ -95,28 +94,50 @@ def init_database():
             admin.is_admin = True
             db.session.add(admin)
             db.session.commit()
+        areas_1_9 = [1872, 1088, 1088, 1088, 1088, 1088, 1088, 1088, 1092]
+        owner_names_1_9 = ['Rajesh Kumar', 'Priya Sharma', 'Amit Patel', 'Sunita Roy', 'Vikram Singh', 'Kavita Desai', 'Suresh Menon', 'Anita Goswami', 'Rohit Jain']
+        areas_10_19 = [952, 925, 923, 1320, 1340, 1361, 1382, 1404, 1424, 1344]
+        owner_names_10_19 = ['Neha Agarwal', 'Mike Torres', 'Sarah Johnson', 'David Kim', 'Lisa Wang', 'Tom Baker', 'Emma Davis', 'Chris Miller', 'Amy Rodriguez', 'Daniel Lee']
+        base_areas = [1290, 1150, 1400, 1350, 1250, 1300, 1450, 1100, 1200, 1375]
+
         existing = Plot.query.count()
         if existing == 0:
-            areas_1_9 = [1872, 1088, 1088, 1088, 1088, 1088, 1088, 1088, 1092]
-            owner_names_1_9 = ['Rajesh Kumar', 'Priya Sharma', 'Amit Patel', 'Sunita Roy', 'Vikram Singh', 'Kavita Desai', 'Suresh Menon', 'Anita Goswami', 'Rohit Jain']
-            areas_10_19 = [952, 925, 923, 1320, 1340, 1361, 1382, 1404, 1424, 1344]
-            owner_names_10_19 = ['Neha Agarwal', 'Mike Torres', 'Sarah Johnson', 'David Kim', 'Lisa Wang', 'Tom Baker', 'Emma Davis', 'Chris Miller', 'Amy Rodriguez', 'Daniel Lee']
             plot_data = []
             for i in range(1, 10):
                 plot_data.append(Plot(plot_number=i, area_sqft=areas_1_9[i-1], status='available', owner_name=owner_names_1_9[i-1]))
             for i in range(10, 20):
                 plot_data.append(Plot(plot_number=i, area_sqft=areas_10_19[i-10], status='available', owner_name=owner_names_10_19[i-10]))
-            base_areas = [1290, 1150, 1400, 1350, 1250, 1300, 1450, 1100, 1200, 1375]
             for i in range(20, 140):
                 area_idx = (i - 20) % len(base_areas)
                 plot_data.append(Plot(
                     plot_number=i, 
                     area_sqft=base_areas[area_idx], 
-                    status=['available', 'booked', 'hold', 'reserved', 'agreement signed'][area_idx % 5],
+                    status=STATUS_WORKFLOW[area_idx % len(STATUS_WORKFLOW)],
                     owner_name=f'Plot Owner {(i - 20) // len(base_areas) + 1}'
                 ))
             for p in plot_data:
                 db.session.add(p)
+            db.session.commit()
+
+        existing_numbers = {number for (number,) in db.session.query(Plot.plot_number).all()}
+        missing_plots = []
+        for number in range(1, 140):
+            if number in existing_numbers:
+                continue
+            if number <= 9:
+                area_sqft = areas_1_9[number - 1]
+            elif number <= 19:
+                area_sqft = areas_10_19[number - 10]
+            else:
+                area_sqft = base_areas[(number - 20) % len(base_areas)]
+            missing_plots.append(Plot(
+                plot_number=number,
+                area_sqft=area_sqft,
+                status='available',
+                owner_name=None
+            ))
+        if missing_plots:
+            db.session.add_all(missing_plots)
             db.session.commit()
 
 
@@ -200,7 +221,7 @@ def admin_panel():
 
         return redirect(url_for('admin_panel'))
 
-    plots = Plot.query.all()
+    plots = Plot.query.order_by(Plot.plot_number).all()
     return render_template('admin.html', plots=plots, STATUS_COLORS=STATUS_COLORS, STATUS_WORKFLOW=STATUS_WORKFLOW)
 
 

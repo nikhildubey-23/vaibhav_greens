@@ -15,17 +15,14 @@
         .container { padding: 1.5rem; max-width: 1400px; margin: 0 auto; }
         h1 { color: #111827; margin-bottom: 0.5rem; font-size: 1.75rem; }
         .subtitle { color: #6b7280; font-size: 0.95rem; margin-bottom: 2rem; }
-        .search-bar { margin-bottom: 1.5rem; }
-        .search-bar input { padding: 0.6rem 1rem; padding-right: 3rem; width: 300px; border: 1px #d1d5db; border-radius: 0.5rem; font-size: 0.95rem; }
+        .search-bar { position: relative; width: min(100%, 300px); margin-bottom: 1.5rem; }
+        .search-bar input { display: block; padding: 0.6rem 3rem 0.6rem 1rem; width: 100%; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 0.95rem; }
         .search-bar input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
-        .search-bar button { position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); padding: 0.4rem; border: none; background: #f3f4f6; border-radius: 0.5rem; cursor: pointer; }
-        .search-bar button:hover { background: #e5e7eb; }
         .status-pill { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; text-transform: uppercase; margin: 0.2rem; }
         .pill-available { background: #d1fae5; color: #059669; }
         .pill-booked { background: #fee2e2; color: #dc2626; }
-        .pill-hold { background: #fbbf24; color: #d97706; }
-        .pill-reserved { background: #a3daff; color: #1e40af; }
-        .pill-signed { background: #e9d8fd; color: #7c3aed; }
+        .pill-agreement-signed { background: #ffedd5; color: #c2410c; }
+        .pill-registry { background: #dbeafe; color: #1d4ed8; }
         .plots-grid { display: grid; grid-template-repeat: auto-fill; grid-template-columns: minmax(320px, 1fr); gap: 1.25rem; margin-top: 1rem; max-width: 1500px; }
         .plot-card { background: white; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.2s; border: 1px solid #e5e7eb; }
         .plot-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
@@ -50,9 +47,8 @@
         .status-pill { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.2rem 0.5rem; border-radius: 9999px; font-size: 0.65rem; font-weight: 500; margin: 0.1rem; cursor: pointer; }
         .pill-available { background: #d1fae5; color: #059669; }
         .pill-booked { background: #fee2e2; color: #dc2626; }
-        .pill-hold { background: #fbbf24; color: #d97706; }
-        .pill-reserved { background: #a3daff; color: #1e40af; }
-        .pill-signed { background: #e9d8fd; color: #7c3aed; }
+        .pill-agreement-signed { background: #ffedd5; color: #c2410c; }
+        .pill-registry { background: #dbeafe; color: #1d4ed8; }
         .no-plots { text-align: center; color: #6b7280; padding: 3rem; }
         .controls { margin-top: 1.5rem; display: flex; gap: 0.75rem; justify-content: flex-end; }
         .btn { padding: 0.5rem 1rem; border: none; border-radius: 0.5rem; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: opacity 0.2s; }
@@ -73,13 +69,11 @@
         html[data-theme="dark"] .plot-actions label { color: #d1d5db; }
         html[data-theme="dark"] .search-bar input, html[data-theme="dark"] .status-selector, html[data-theme="dark"] .plot-actions input { border: 1px solid #4b5563; background: #111827; color: #f3f4f6; }
         html[data-theme="dark"] .search-bar input::placeholder { color: #9ca3af; }
-        html[data-theme="dark"] .search-bar button { background: #374151; color: #f3f4f6; }
-        html[data-theme="dark"] .search-bar button:hover { background: #4b5563; }
         html[data-theme="dark"] .no-plots { color: #9ca3af; }
         html[data-theme="dark"] .flash.success, html[data-theme="dark"] .flash-success { background: #064e3b; color: #a7f3d0; border-color: #047857; }
         html[data-theme="dark"] .flash.error, html[data-theme="dark"] .flash-error { background: #7f1d1d; color: #fecaca; border-color: #b91c1c; }
         html[data-theme="dark"] .flash.message { background: #1e3a8a; color: #bfdbfe; }
-        @media (max-width: 768px) { .search-bar input { width: 100%; } .plots-grid { grid-template-columns: 1fr; } .controls { justify-content: center; } }
+        @media (max-width: 768px) { .search-bar { width: 100%; } .plots-grid { grid-template-columns: 1fr; } .controls { justify-content: center; } }
     </style>
 </head>
 <body>
@@ -99,7 +93,6 @@
 
         <div class="search-bar">
             <input type="text" id="searchInput" placeholder="Search by plot number or owner..." autocomplete="off">
-            <button type="button" aria-label="Clear search">✕</button>
         </div>
 
 <div class="plots-grid" id="plotsGrid">
@@ -110,7 +103,7 @@
                         <span class="plot-area">Area: {{ plot.area_sqft }} sq ft</span>
                     </div>
                     <div class="plot-owner">Owner: {{ plot.owner_name or 'Not assigned' }}</div>
-                    <div class="status-pill pill-{{ plot.status | default('available') | lower }}" id="pill-{{ plot.id }}">{{ plot.status | capitalize }}</div>
+                    <div class="status-pill pill-{{ plot.status | default('available') | lower | replace(' ', '-') }}" id="pill-{{ plot.id }}">{{ plot.status | capitalize }}</div>
             <div class="plot-actions">
                 <form method="post" action="{{ url_for('admin_panel') }}">
                     <input type="hidden" name="plot_id" value="{{ plot.id }}">
@@ -145,22 +138,12 @@
     </div>
 
     <script>
-        // Status color mapping
-        const statusColors = {
-            'available': '#10b981',
-            'booked': '#ef4444',
-            'hold': '#f59e0b',
-            'reserved': '#8b5cf6',
-            'agreement signed': '#84cc16'
-        };
-
         // Status pill colors
         const pillColors = {
-            'available': '#10b981',
-            'booked': '#ef4444',
-            'hold': '#f59e0b',
-            'reserved': '#8b5cf6',
-            'agreement signed': '#84cc16'
+            'available': '#22c55e',
+            'booked': '#ff3d71',
+            'agreement signed': '#f59e0b',
+            'registry': '#3b82f6'
         };
 
         // Render status pill
@@ -219,7 +202,6 @@
 
         // Search functionality
         const searchInput = document.getElementById('searchInput');
-        const searchBtn = searchInput.nextElementSibling;
         searchInput.addEventListener('input', function() {
             const term = this.value.toLowerCase().trim();
             document.querySelectorAll('.plot-card').forEach(card => {

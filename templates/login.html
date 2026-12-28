@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem('vg-theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme='light'}</script>
     <title>Admin Login</title>
     <style>
         * { box-sizing: border-box; }
@@ -29,10 +30,23 @@
         .error { color: #dc2626; margin-bottom: 1rem; background: #fef2f2; padding: 0.75rem; border-radius: 6px; border: 1px solid #fecaca; }
         .link { margin-top: 1.5rem; color: #6366f1; text-decoration: none; font-size: 0.9rem; }
         .link:hover { text-decoration: underline; }
+        .theme-row { display: flex; justify-content: flex-end; margin: -1rem -1rem 0.5rem 0; }
+        .theme-toggle { width: 40px; height: 40px; border: 1px solid #d1d5db; border-radius: 12px; background: #f3f4f6; color: #374151; font: 600 19px/1 system-ui, sans-serif; cursor: pointer; }
+        .theme-toggle:focus-visible { outline: 3px solid #6366f1; outline-offset: 3px; }
+        html[data-theme="dark"] { color-scheme: dark; }
+        html[data-theme="dark"] body { background: radial-gradient(ellipse at top, #263b52 0%, #111827 58%, #0b1120 100%); }
+        html[data-theme="dark"] .login-card { background: #1f2937; box-shadow: 0 25px 50px #0007; }
+        html[data-theme="dark"] h2, html[data-theme="dark"] .form-group label { color: #f3f4f6; }
+        html[data-theme="dark"] .form-group input { border-color: #4b5563; background: #111827; color: #f9fafb; }
+        html[data-theme="dark"] .form-group input::placeholder { color: #9ca3af; }
+        html[data-theme="dark"] .theme-toggle { border-color: #4b5563; background: #374151; color: #f9fafb; }
+        html[data-theme="dark"] .error { border-color: #7f1d1d; background: #450a0a; color: #fecaca; }
+        html[data-theme="dark"] .link { color: #a5b4fc; }
     </style>
 </head>
 <body>
     <div class="login-card">
+        <div class="theme-row"><button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">☾</button></div>
         <h2>Admin Login</h2>
         {% with messages = get_flashed_messages() %}
           {% if messages %}
@@ -52,5 +66,6 @@
         </form>
         <div class="link">Use password: <strong>admin123</strong></div>
     </div>
+    <script>const themeRoot=document.documentElement,themeButton=document.querySelector('.theme-toggle');function syncThemeButton(){const dark=themeRoot.dataset.theme==='dark';themeButton.textContent=dark?'☀':'☾';themeButton.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');themeButton.title=dark?'Switch to light mode':'Switch to dark mode'}syncThemeButton();themeButton.addEventListener('click',()=>{themeRoot.dataset.theme=themeRoot.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('vg-theme',themeRoot.dataset.theme)}catch{}syncThemeButton()})</script>
 </body>
 </html>

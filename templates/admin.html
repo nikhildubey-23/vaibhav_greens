@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem('vg-theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme='light'}</script>
     <title>Admin Panel - Plot Management</title>
     <style>
         * { box-sizing: border-box; margin: 0; }
@@ -61,12 +62,30 @@
         .flash { padding: 0.75rem; margin-bottom: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; }
         .flash-success { background: #d1fae5; color: #059669; border: 1px solid #a3e635; }
         .flash-error { background: #fecaca; color: #dc2626; border: 1px solid #fca5a5; }
+        .theme-toggle { margin-left: auto; width: 40px; height: 40px; border: 1px solid #ffffff55; border-radius: 0.65rem; background: #ffffff12; color: #fff; font: 600 19px/1 system-ui, sans-serif; cursor: pointer; }
+        .theme-toggle:hover { background: #ffffff25; }
+        .theme-toggle:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
+        html[data-theme="dark"] { color-scheme: dark; }
+        html[data-theme="dark"] body { background: #111827; color: #e5e7eb; }
+        html[data-theme="dark"] h1, html[data-theme="dark"] .plot-number { color: #f3f4f6; }
+        html[data-theme="dark"] .subtitle, html[data-theme="dark"] .plot-area, html[data-theme="dark"] .plot-owner { color: #9ca3af; }
+        html[data-theme="dark"] .plot-card { background: #1f2937; border-color: #374151; box-shadow: 0 2px 8px #0003; }
+        html[data-theme="dark"] .plot-actions label { color: #d1d5db; }
+        html[data-theme="dark"] .search-bar input, html[data-theme="dark"] .status-selector, html[data-theme="dark"] .plot-actions input { border: 1px solid #4b5563; background: #111827; color: #f3f4f6; }
+        html[data-theme="dark"] .search-bar input::placeholder { color: #9ca3af; }
+        html[data-theme="dark"] .search-bar button { background: #374151; color: #f3f4f6; }
+        html[data-theme="dark"] .search-bar button:hover { background: #4b5563; }
+        html[data-theme="dark"] .no-plots { color: #9ca3af; }
+        html[data-theme="dark"] .flash.success, html[data-theme="dark"] .flash-success { background: #064e3b; color: #a7f3d0; border-color: #047857; }
+        html[data-theme="dark"] .flash.error, html[data-theme="dark"] .flash-error { background: #7f1d1d; color: #fecaca; border-color: #b91c1c; }
+        html[data-theme="dark"] .flash.message { background: #1e3a8a; color: #bfdbfe; }
         @media (max-width: 768px) { .search-bar input { width: 100%; } .plots-grid { grid-template-columns: 1fr; } .controls { justify-content: center; } }
     </style>
 </head>
 <body>
     <nav class="navbar">
-        <span class="navbar title">Admin Panel - Plot Management</a>
+        <span class="navbar title">Admin Panel - Plot Management</span>
+        <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">☾</button>
         <a href="/admin/logout" class="logout">Logout</a>
     </nav>
     <div class="container">
@@ -219,5 +238,6 @@
             renderPill(card, status);
         });
     </script>
+    <script>const themeRoot=document.documentElement,themeButton=document.querySelector('.theme-toggle');function syncThemeButton(){const dark=themeRoot.dataset.theme==='dark';themeButton.textContent=dark?'☀':'☾';themeButton.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');themeButton.title=dark?'Switch to light mode':'Switch to dark mode'}syncThemeButton();themeButton.addEventListener('click',()=>{themeRoot.dataset.theme=themeRoot.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('vg-theme',themeRoot.dataset.theme)}catch{}syncThemeButton()})</script>
 </body>
 </html>
